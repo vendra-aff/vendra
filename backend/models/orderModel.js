@@ -129,6 +129,15 @@ const updateOrderStatus = async (orderId, storeId, status) => {
   return rowCount;
 };
 
+// Confirm order
+const confirmOrder = async (orderId, storeId) => {
+  const result = await pool.query(
+    'UPDATE orders SET is_confirmed = TRUE WHERE id = $1 AND store_id = $2',
+    [orderId, storeId]
+  );
+  return result.rowCount;
+};
+
 // Get store order stats
 const getOrderStats = async (storeId) => {
   const { rows } = await pool.query(
@@ -147,5 +156,6 @@ module.exports = {
   getOrdersByStoreId,
   getOrderDetails,
   updateOrderStatus,
+  confirmOrder,
   getOrderStats,
 };

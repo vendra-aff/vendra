@@ -32,8 +32,8 @@ exports.getStorefrontData = async (req, res) => {
         p.stock === 0
           ? 'Out of Stock'
           : p.stock <= 5
-          ? 'Low Stock'
-          : null,
+            ? 'Low Stock'
+            : null,
     }));
 
     // 3. Return storefront data
@@ -54,5 +54,5 @@ exports.getStorefrontData = async (req, res) => {
   } catch (err) {
     console.error('Error fetching storefront data:', err);
     res.status(500).json({ error: 'Failed to fetch storefront data' });
-  } 
+  }
 };

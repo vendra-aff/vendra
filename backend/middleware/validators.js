@@ -85,6 +85,10 @@ exports.createStoreValidator = [
         throw new Error('Feedbacks must be a valid JSON array');
       }
     }),
+
+  body('delivery_man_contact_number')
+    .optional()
+    .isMobilePhone().withMessage('Delivery man contact number must be a valid phone number'),
 ];
 
 exports.updateStoreValidator = [
@@ -123,6 +127,10 @@ exports.updateStoreValidator = [
         throw new Error('Feedbacks must be a valid JSON array');
       }
     }),
+
+  body('delivery_man_contact_number')
+    .optional()
+    .isMobilePhone().withMessage('Delivery man contact number must be a valid phone number'),
 ];
 
 exports.createProductValidator = [
@@ -130,6 +138,15 @@ exports.createProductValidator = [
   body('price').isFloat({ gt: 0 }).withMessage('Price must be a positive number'),
   body('stock').isInt({ min: 0 }).withMessage('Stock must be a non-negative integer'),
   body('image_url').optional().isURL().withMessage('Image URL must be valid'),
+  body('discount_price')
+    .optional()
+    .isFloat({ gt: 0 }).withMessage('Discount price must be a positive number')
+    .custom((value, { req }) => {
+      if (parseFloat(value) >= parseFloat(req.body.price)) {
+        throw new Error('Discount price must be less than the original price');
+      }
+      return true;
+    }),
 ];
 
 exports.updateProductValidator = [
@@ -137,6 +154,15 @@ exports.updateProductValidator = [
   body('price').optional().isFloat({ gt: 0 }).withMessage('Price must be a positive number'),
   body('stock').optional().isInt({ min: 0 }).withMessage('Stock must be a non-negative integer'),
   body('image_url').optional().isURL().withMessage('Image URL must be valid'),
+  body('discount_price')
+    .optional()
+    .isFloat({ gt: 0 }).withMessage('Discount price must be a positive number')
+    .custom((value, { req }) => {
+      if (req.body.price && parseFloat(value) >= parseFloat(req.body.price)) {
+        throw new Error('Discount price must be less than the original price');
+      }
+      return true;
+    }),
 ];
 
 // === ORDER VALIDATORS ===

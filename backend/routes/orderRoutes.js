@@ -9,6 +9,7 @@ const {
   getOrders,
   getOrder,
   updateOrderStatus,
+  confirmOrder,
   getOrderStats,
 } = require('../controllers/orderController');
 
@@ -23,5 +24,6 @@ router.get('/', getOrders);
 router.get('/stats', getOrderStats);
 router.get('/:id', getOrder);
 router.put('/:id/status', updateOrderStatusValidator, validateRequest, updateOrderStatus);
+router.put('/:id/confirm', confirmOrder);
 
 module.exports = router;

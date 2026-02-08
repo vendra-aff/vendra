@@ -2,7 +2,7 @@ const { createStore, findStoreByUserId, updateStore } = require('../models/store
 
 // Create Store
 exports.createStore = async (req, res) => {
-  const { name, slug, description, logo_url, about, background_url, feedbacks, contact_number, instagram_url, tiktok_url } = req.body;
+  const { name, slug, description, logo_url, about, background_url, feedbacks, contact_number, instagram_url, tiktok_url, delivery_man_contact_number } = req.body;
 
   if (!name || !slug) return res.status(400).json({ error: 'Store name and slug are required' });
   if (about && Array.isArray(about) && about.length > 3) {
@@ -29,7 +29,8 @@ exports.createStore = async (req, res) => {
       feedbacks: feedbacks || [],
       contact_number: contact_number || null,
       instagram_url: instagram_url || null,
-      tiktok_url: tiktok_url || null
+      tiktok_url: tiktok_url || null,
+      delivery_man_contact_number: delivery_man_contact_number || null
     };
 
     await createStore(store);
@@ -55,7 +56,7 @@ exports.getStore = async (req, res) => {
 
 // Update Store
 exports.updateStore = async (req, res) => {
-  const { name, slug, description, logo_url, about, background_url, feedbacks, contact_number, instagram_url, tiktok_url } = req.body;
+  const { name, slug, description, logo_url, about, background_url, feedbacks, contact_number, instagram_url, tiktok_url, delivery_man_contact_number } = req.body;
 
   if (!name || !slug) return res.status(400).json({ error: 'Store name and slug are required' });
   if (about && Array.isArray(about) && about.length > 3) {
@@ -75,7 +76,8 @@ exports.updateStore = async (req, res) => {
     feedbacks: feedbacks || [],
     contact_number: contact_number || null,
     instagram_url: instagram_url || null,
-    tiktok_url: tiktok_url || null
+    tiktok_url: tiktok_url || null,
+    delivery_man_contact_number: delivery_man_contact_number || null
   };
 
   try {

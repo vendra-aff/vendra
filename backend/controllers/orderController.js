@@ -4,6 +4,7 @@ const {
   getOrdersByStoreId,
   getOrderDetails,
   updateOrderStatus,
+  confirmOrder,
   getOrderStats,
 } = require('../models/orderModel');
 const { findStoreByUserId, getStoreBySlug } = require('../models/storeModel');
@@ -109,6 +110,27 @@ exports.updateOrderStatus = async (req, res) => {
   } catch (err) {
     console.error('Update order error:', err);
     res.status(500).json({ error: 'Failed to update order status' });
+  }
+};
+
+// confirmOrder
+exports.confirmOrder = async (req, res) => {
+  const orderId = req.params.id;
+
+  try {
+    const storeResult = await findStoreByUserId(req.user.id);
+
+    if (!storeResult.rows || storeResult.rows.length === 0) {
+      return res.status(400).json({ error: 'Store not found' });
+    }
+
+    const updated = await confirmOrder(orderId, storeResult.rows[0].id);
+    if (updated === 0) return res.status(404).json({ error: 'Order not found' });
+
+    res.json({ message: 'Order confirmed' });
+  } catch (err) {
+    console.error('Confirm order error:', err);
+    res.status(500).json({ error: 'Failed to confirm order' });
   }
 };
 
