@@ -188,5 +188,5 @@ exports.createOrderValidator = [
 ];
 
 exports.updateOrderStatusValidator = [
-  body('status').isIn(['pending', 'shipped', 'delivered']).withMessage('Invalid status'),
+  body('status').isIn(['pending', 'ready', 'shipped', 'delivered']).withMessage('Invalid status'),
 ];

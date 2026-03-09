@@ -10,7 +10,7 @@ const {
 const { findStoreByUserId, getStoreBySlug } = require('../models/storeModel');
 
 exports.createOrder = async (req, res) => {
-  const { store_slug, customer_name, customer_email, location, phone, payment_method, items, total_price } = req.body;
+  const { store_slug, customer_name, customer_email, location, phone, payment_method, items, total_price, notes } = req.body;
 
   if (!store_slug) return res.status(400).json({ error: 'Store slug is required' });
 
@@ -40,7 +40,8 @@ exports.createOrder = async (req, res) => {
       phone,
       payment_method,
       items: normalizedItems,
-      total_price
+      total_price,
+      notes
     });
 
     res.status(201).json({ message: 'Order placed successfully', orderId: result.insertId });
@@ -91,7 +92,7 @@ exports.updateOrderStatus = async (req, res) => {
   const orderId = req.params.id;
   const { status } = req.body;
 
-  const validStatuses = ['pending', 'shipped', 'delivered'];
+  const validStatuses = ['pending', 'ready', 'shipped', 'delivered'];
   if (!validStatuses.includes(status)) {
     return res.status(400).json({ error: 'Invalid status' });
   }

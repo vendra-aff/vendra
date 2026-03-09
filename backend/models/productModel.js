@@ -3,11 +3,11 @@ const db = require('../config/db');
 
 // Create Product 
 const createProduct = async (storeId, product) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price } = product;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id } = product;
 
   const query = ` 
-    INSERT INTO products (store_id, name, price, description, stock, image_url, available_sizes, available_colors, discount_price) 
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
+    INSERT INTO products (store_id, name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id) 
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
     RETURNING id; 
   `;
 
@@ -20,16 +20,24 @@ const createProduct = async (storeId, product) => {
     image_url,
     available_sizes ? JSON.stringify(available_sizes) : JSON.stringify([]),
     available_colors ? JSON.stringify(available_colors) : JSON.stringify([]),
-    discount_price || null
+    discount_price || null,
+    category_id || null
   ];
 
   return db.query(query, values);
 };
 
 // Get products by store 
-const getProductsByStoreId = async (storeId) => {
-  const query = `SELECT * FROM products WHERE store_id = $1 AND deleted = FALSE`;
-  const result = await db.query(query, [storeId]);
+const getProductsByStoreId = async (storeId, categoryId = null) => {
+  let query = `SELECT * FROM products WHERE store_id = $1 AND deleted = FALSE`;
+  const values = [storeId];
+
+  if (categoryId) {
+    query += ` AND category_id = $2`;
+    values.push(categoryId);
+  }
+
+  const result = await db.query(query, values);
 
   return result.rows.map(product => ({
     ...product,
@@ -56,13 +64,13 @@ const getProductById = async (productId) => {
 
 // Update product 
 const updateProduct = async (productId, updates) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price } = updates;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id } = updates;
 
   const query = ` 
     UPDATE products 
     SET name = $1, price = $2, description = $3, stock = $4, image_url = $5, 
-        available_sizes = $6, available_colors = $7, discount_price = $8, updated_at = NOW() 
-    WHERE id = $9 AND deleted = FALSE 
+        available_sizes = $6, available_colors = $7, discount_price = $8, category_id = $9, updated_at = NOW() 
+    WHERE id = $10 AND deleted = FALSE 
     RETURNING *; 
   `;
 
@@ -75,6 +83,7 @@ const updateProduct = async (productId, updates) => {
     available_sizes ? JSON.stringify(available_sizes) : JSON.stringify([]),
     available_colors ? JSON.stringify(available_colors) : JSON.stringify([]),
     discount_price || null,
+    category_id || null,
     productId
   ];
 

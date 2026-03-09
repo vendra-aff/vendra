@@ -13,7 +13,7 @@ const { findStoreByUserId } = require('../models/storeModel');
 
 // Create Product 
 exports.createProduct = async (req, res) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors } = req.body;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, category_id } = req.body;
 
   try {
     const storeRes = await findStoreByUserId(req.user.id);
@@ -34,7 +34,8 @@ exports.createProduct = async (req, res) => {
       image_url,
       available_sizes,
       available_colors,
-      discount_price: req.body.discount_price
+      discount_price: req.body.discount_price,
+      category_id
     });
 
     res.status(201).json({ message: 'Product created successfully', productId: result.rows[0].id });
@@ -51,7 +52,8 @@ exports.getProducts = async (req, res) => {
     if (storeRes.rows.length === 0) return res.status(400).json({ error: 'Store not found' });
 
     const store = storeRes.rows[0];
-    const products = await getProductsByStoreId(store.id);
+    const categoryId = req.query.category_id;
+    const products = await getProductsByStoreId(store.id, categoryId);
 
     res.json(products);
   } catch (err) {
@@ -69,7 +71,7 @@ exports.updateProduct = async (req, res) => {
     const product = await getProductById(productId);
     if (!product) return res.status(404).json({ error: 'Product not found or deleted' });
 
-    await updateProduct(productId, { name, price, description, stock, image_url, available_sizes, available_colors, discount_price: req.body.discount_price });
+    await updateProduct(productId, { name, price, description, stock, image_url, available_sizes, available_colors, discount_price: req.body.discount_price, category_id: req.body.category_id });
     res.json({ message: 'Product updated successfully' });
   } catch (err) {
     console.error('Update product error:', err);
