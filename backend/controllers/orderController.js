@@ -8,9 +8,10 @@ const {
   getOrderStats,
 } = require('../models/orderModel');
 const { findStoreByUserId, getStoreBySlug } = require('../models/storeModel');
+const { getAffiliateByCouponCode } = require('../models/affiliateModel');
 
 exports.createOrder = async (req, res) => {
-  const { store_slug, customer_name, customer_email, location, phone, payment_method, items, total_price, notes } = req.body;
+  const { store_slug, customer_name, customer_email, location, phone, payment_method, items, total_price, notes, coupon_code } = req.body;
 
   if (!store_slug) return res.status(400).json({ error: 'Store slug is required' });
 
@@ -32,6 +33,19 @@ exports.createOrder = async (req, res) => {
       selected_size: item.selected_size,
       selected_color: item.selected_color
     }));
+    
+    // Look up affiliate if coupon code is provided
+    let affiliateId = null;
+    let discountValue = null;
+    
+    if (coupon_code) {
+      const affiliate = await getAffiliateByCouponCode(storeId, coupon_code);
+      if (!affiliate) {
+        return res.status(400).json({ error: 'Invalid or inactive coupon code. Please remove the coupon code or use a valid one to proceed.' });
+      }
+      affiliateId = affiliate.id;
+      discountValue = affiliate.discount_value !== null ? parseFloat(affiliate.discount_value) : null;
+    }
 
     const result = await createOrder(storeId, {
       customer_name,
@@ -41,7 +55,9 @@ exports.createOrder = async (req, res) => {
       payment_method,
       items: normalizedItems,
       total_price,
-      notes
+      notes,
+      affiliate_id: affiliateId,
+      discount_value: discountValue
     });
 
     res.status(201).json({ message: 'Order placed successfully', orderId: result.insertId });

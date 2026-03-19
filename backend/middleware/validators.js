@@ -147,6 +147,9 @@ exports.createProductValidator = [
       }
       return true;
     }),
+  body('commission_rate')
+    .optional()
+    .isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
 ];
 
 exports.updateProductValidator = [
@@ -163,6 +166,9 @@ exports.updateProductValidator = [
       }
       return true;
     }),
+  body('commission_rate')
+    .optional()
+    .isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
 ];
 
 // === ORDER VALIDATORS ===
@@ -189,4 +195,24 @@ exports.createOrderValidator = [
 
 exports.updateOrderStatusValidator = [
   body('status').isIn(['pending', 'ready', 'shipped', 'delivered']).withMessage('Invalid status'),
+];
+
+// === AFFILIATE VALIDATORS ===
+
+exports.createAffiliateValidator = [
+  body('name').notEmpty().withMessage('Affiliate name is required'),
+  body('discount_value').optional().isFloat({ min: 0, max: 100 }).withMessage('Discount must be a percentage between 0 and 100'),
+  body('commission_rate').optional().isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
+];
+
+exports.updateAffiliateValidator = [
+  body('name').optional().notEmpty().withMessage('Affiliate name is required'),
+  body('discount_value').optional().isFloat({ min: 0, max: 100 }).withMessage('Discount must be a percentage between 0 and 100'),
+  body('commission_rate').optional().isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
+  body('is_active').optional().isBoolean().withMessage('is_active must be a boolean'),
+];
+
+exports.createPayoutValidator = [
+  body('amount').isFloat({ gt: 0 }).withMessage('Payout amount must be greater than 0'),
+  body('notes').optional().isString().isLength({ max: 500 }).withMessage('Notes must be under 500 characters'),
 ];

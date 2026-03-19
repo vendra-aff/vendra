@@ -37,9 +37,12 @@ exports.activateSubscription = async (req, res) => {
     await pool.query(
       `UPDATE subscriptions
        SET status = 'active', subscribed_at = NOW(), expires_at = NOW() + INTERVAL '1 month'
-       WHERE user_id = $1
-       ORDER BY id DESC
-       LIMIT 1`,
+       WHERE id = (
+         SELECT id FROM subscriptions
+         WHERE user_id = $1
+         ORDER BY id DESC
+         LIMIT 1
+       )`,
       [userId]
     );
 

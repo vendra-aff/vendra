@@ -13,7 +13,7 @@ const { findStoreByUserId } = require('../models/storeModel');
 
 // Create Product 
 exports.createProduct = async (req, res) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, category_id } = req.body;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, category_id, discount_price, commission_rate } = req.body;
 
   try {
     const storeRes = await findStoreByUserId(req.user.id);
@@ -27,15 +27,11 @@ exports.createProduct = async (req, res) => {
     }
 
     const result = await createProduct(store.id, {
-      name,
-      price,
-      description,
-      stock,
-      image_url,
-      available_sizes,
-      available_colors,
-      discount_price: req.body.discount_price,
-      category_id
+      name, price, description, stock, image_url,
+      available_sizes, available_colors,
+      discount_price: discount_price || null,
+      category_id: category_id || null,
+      commission_rate: commission_rate !== undefined ? commission_rate : null
     });
 
     res.status(201).json({ message: 'Product created successfully', productId: result.rows[0].id });
@@ -65,13 +61,13 @@ exports.getProducts = async (req, res) => {
 // Update product 
 exports.updateProduct = async (req, res) => {
   const productId = req.params.id;
-  const { name, price, description, stock, image_url, available_sizes, available_colors } = req.body;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate } = req.body;
 
   try {
     const product = await getProductById(productId);
     if (!product) return res.status(404).json({ error: 'Product not found or deleted' });
 
-    await updateProduct(productId, { name, price, description, stock, image_url, available_sizes, available_colors, discount_price: req.body.discount_price, category_id: req.body.category_id });
+    await updateProduct(productId, { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate });
     res.json({ message: 'Product updated successfully' });
   } catch (err) {
     console.error('Update product error:', err);

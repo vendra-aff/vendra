@@ -3,11 +3,11 @@ const db = require('../config/db');
 
 // Create Product 
 const createProduct = async (storeId, product) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id } = product;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate } = product;
 
   const query = ` 
-    INSERT INTO products (store_id, name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id) 
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
+    INSERT INTO products (store_id, name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate) 
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
     RETURNING id; 
   `;
 
@@ -21,7 +21,8 @@ const createProduct = async (storeId, product) => {
     available_sizes ? JSON.stringify(available_sizes) : JSON.stringify([]),
     available_colors ? JSON.stringify(available_colors) : JSON.stringify([]),
     discount_price || null,
-    category_id || null
+    category_id || null,
+    commission_rate !== undefined ? commission_rate : null
   ];
 
   return db.query(query, values);
@@ -36,6 +37,8 @@ const getProductsByStoreId = async (storeId, categoryId = null) => {
     query += ` AND category_id = $2`;
     values.push(categoryId);
   }
+
+  query += ` ORDER BY id ASC`;
 
   const result = await db.query(query, values);
 
@@ -64,26 +67,36 @@ const getProductById = async (productId) => {
 
 // Update product 
 const updateProduct = async (productId, updates) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id } = updates;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate } = updates;
 
   const query = ` 
     UPDATE products 
-    SET name = $1, price = $2, description = $3, stock = $4, image_url = $5, 
-        available_sizes = $6, available_colors = $7, discount_price = $8, category_id = $9, updated_at = NOW() 
-    WHERE id = $10 AND deleted = FALSE 
+    SET name           = COALESCE($1,  name),
+        price          = COALESCE($2,  price),
+        description    = COALESCE($3,  description),
+        stock          = COALESCE($4,  stock),
+        image_url      = COALESCE($5,  image_url),
+        available_sizes  = COALESCE($6::jsonb,  available_sizes),
+        available_colors = COALESCE($7::jsonb,  available_colors),
+        discount_price   = COALESCE($8,  discount_price),
+        category_id      = COALESCE($9,  category_id),
+        commission_rate  = COALESCE($10, commission_rate),
+        updated_at       = NOW()
+    WHERE id = $11 AND deleted = FALSE 
     RETURNING *; 
   `;
 
   const values = [
-    name,
-    price,
-    description,
-    stock,
-    image_url,
-    available_sizes ? JSON.stringify(available_sizes) : JSON.stringify([]),
-    available_colors ? JSON.stringify(available_colors) : JSON.stringify([]),
-    discount_price || null,
-    category_id || null,
+    name          !== undefined ? name          : null,
+    price         !== undefined ? price         : null,
+    description   !== undefined ? description   : null,
+    stock         !== undefined ? stock         : null,
+    image_url     !== undefined ? image_url     : null,
+    available_sizes  !== undefined ? JSON.stringify(available_sizes)  : null,
+    available_colors !== undefined ? JSON.stringify(available_colors) : null,
+    discount_price   !== undefined ? discount_price   : null,
+    category_id      !== undefined ? category_id      : null,
+    commission_rate  !== undefined ? commission_rate  : null,
     productId
   ];
 

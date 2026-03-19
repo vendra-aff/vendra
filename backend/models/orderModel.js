@@ -5,7 +5,10 @@ const pool = require('../config/db');
 const createOrder = async (storeId, orderData) => {
   const client = await pool.connect();
   try {
-    const { customer_name, customer_email, location, phone, payment_method, items, total_price, notes } = orderData;
+    const { 
+      customer_name, customer_email, location, phone, payment_method, 
+      items, notes, affiliate_id, discount_value, total_price 
+    } = orderData;
 
     await client.query('BEGIN');
 
@@ -23,12 +26,21 @@ const createOrder = async (storeId, orderData) => {
       }
     }
 
+    // Start with the frontend's provided total_price
+    let calculatedTotal = parseFloat(total_price);
+    
+    // Apply discount if affiliate is valid
+    if (affiliate_id && discount_value) {
+        // Assuming percentage discount as discussed
+        calculatedTotal = calculatedTotal - (calculatedTotal * (discount_value / 100));
+    }
+
     // Insert order
     const orderResult = await client.query(
-      `INSERT INTO orders (store_id, customer_name, customer_email, location, phone, payment_method, total_price, notes)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO orders (store_id, customer_name, customer_email, location, phone, payment_method, total_price, notes, affiliate_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING id`,
-      [storeId, customer_name, customer_email, location, phone, payment_method, total_price, notes]
+      [storeId, customer_name, customer_email, location, phone, payment_method, calculatedTotal, notes, affiliate_id || null]
     );
     const orderId = orderResult.rows[0].id;
 
