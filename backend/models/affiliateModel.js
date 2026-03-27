@@ -97,7 +97,12 @@ const getAffiliateDashboardStats = async (storeId) => {
       COUNT(DISTINCT o.id)                                              AS total_affiliate_orders,
       COALESCE(SUM(o.total_price), 0)                                   AS total_affiliate_revenue,
       COALESCE((
-        SELECT SUM(oi.price * oi.quantity * p.commission_rate / 100)
+        SELECT SUM(
+          CASE 
+            WHEN p.commission_type = 'fixed' THEN oi.quantity * p.commission_rate
+            ELSE oi.price * oi.quantity * p.commission_rate / 100
+          END
+        )
         FROM orders o2
         JOIN order_items oi ON oi.order_id = o2.id
         JOIN products p ON p.id = oi.product_id
@@ -132,7 +137,12 @@ const getAffiliatesWithStats = async (storeId) => {
       COUNT(DISTINCT o.id)                                              AS total_orders,
       COALESCE(SUM(o.total_price), 0)                                   AS total_revenue,
       COALESCE((
-        SELECT SUM(oi.price * oi.quantity * p.commission_rate / 100)
+        SELECT SUM(
+          CASE 
+            WHEN p.commission_type = 'fixed' THEN oi.quantity * p.commission_rate
+            ELSE oi.price * oi.quantity * p.commission_rate / 100
+          END
+        )
         FROM orders o2
         JOIN order_items oi ON oi.order_id = o2.id
         JOIN products p ON p.id = oi.product_id
@@ -142,7 +152,12 @@ const getAffiliatesWithStats = async (storeId) => {
       ), 0)                                                             AS commission_earned,
       COALESCE(SUM(pay.amount), 0)                                      AS commission_paid,
       COALESCE((
-        SELECT SUM(oi.price * oi.quantity * p.commission_rate / 100)
+        SELECT SUM(
+          CASE 
+            WHEN p.commission_type = 'fixed' THEN oi.quantity * p.commission_rate
+            ELSE oi.price * oi.quantity * p.commission_rate / 100
+          END
+        )
         FROM orders o2
         JOIN order_items oi ON oi.order_id = o2.id
         JOIN products p ON p.id = oi.product_id
@@ -177,7 +192,12 @@ const getAffiliateStatsById = async (storeId, affiliateId) => {
       COUNT(DISTINCT o.id)                                              AS total_orders,
       COALESCE(SUM(o.total_price), 0)                                   AS total_revenue,
       COALESCE((
-        SELECT SUM(oi.price * oi.quantity * p.commission_rate / 100)
+        SELECT SUM(
+          CASE 
+            WHEN p.commission_type = 'fixed' THEN oi.quantity * p.commission_rate
+            ELSE oi.price * oi.quantity * p.commission_rate / 100
+          END
+        )
         FROM orders o2
         JOIN order_items oi ON oi.order_id = o2.id
         JOIN products p ON p.id = oi.product_id
@@ -187,7 +207,12 @@ const getAffiliateStatsById = async (storeId, affiliateId) => {
       ), 0)                                                             AS commission_earned,
       COALESCE((SELECT SUM(amount) FROM affiliate_payouts WHERE affiliate_id = $1), 0) AS commission_paid,
       COALESCE((
-        SELECT SUM(oi.price * oi.quantity * p.commission_rate / 100)
+        SELECT SUM(
+          CASE 
+            WHEN p.commission_type = 'fixed' THEN oi.quantity * p.commission_rate
+            ELSE oi.price * oi.quantity * p.commission_rate / 100
+          END
+        )
         FROM orders o2
         JOIN order_items oi ON oi.order_id = o2.id
         JOIN products p ON p.id = oi.product_id

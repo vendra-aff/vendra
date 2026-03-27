@@ -3,11 +3,11 @@ const db = require('../config/db');
 
 // Create Product 
 const createProduct = async (storeId, product) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate } = product;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate, commission_type } = product;
 
   const query = ` 
-    INSERT INTO products (store_id, name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate) 
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
+    INSERT INTO products (store_id, name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate, commission_type) 
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) 
     RETURNING id; 
   `;
 
@@ -22,7 +22,8 @@ const createProduct = async (storeId, product) => {
     available_colors ? JSON.stringify(available_colors) : JSON.stringify([]),
     discount_price || null,
     category_id || null,
-    commission_rate !== undefined ? commission_rate : null
+    commission_rate !== undefined ? commission_rate : null,
+    commission_type || 'percentage'
   ];
 
   return db.query(query, values);
@@ -67,7 +68,7 @@ const getProductById = async (productId) => {
 
 // Update product 
 const updateProduct = async (productId, updates) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate } = updates;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate, commission_type } = updates;
 
   const query = ` 
     UPDATE products 
@@ -81,8 +82,9 @@ const updateProduct = async (productId, updates) => {
         discount_price   = COALESCE($8,  discount_price),
         category_id      = COALESCE($9,  category_id),
         commission_rate  = COALESCE($10, commission_rate),
+        commission_type  = COALESCE($11, commission_type),
         updated_at       = NOW()
-    WHERE id = $11 AND deleted = FALSE 
+    WHERE id = $12 AND deleted = FALSE 
     RETURNING *; 
   `;
 
@@ -97,6 +99,7 @@ const updateProduct = async (productId, updates) => {
     discount_price   !== undefined ? discount_price   : null,
     category_id      !== undefined ? category_id      : null,
     commission_rate  !== undefined ? commission_rate  : null,
+    commission_type  !== undefined ? commission_type  : null,
     productId
   ];
 

@@ -107,6 +107,13 @@ const CartModal = ({
                 value={customer.location}
                 onChange={(e) => setCustomer({ ...customer, location: e.target.value })}
               />
+              <textarea
+                placeholder="Order Notes (Optional)"
+                value={customer.notes}
+                onChange={(e) => setCustomer({ ...customer, notes: e.target.value })}
+                rows="3"
+                style={{ width: '100%', padding: '8px', marginTop: '10px', borderRadius: '4px', border: '1px solid #ddd', fontFamily: 'inherit', resize: 'vertical' }}
+              />
 
               <button
                 className="checkout-btn"

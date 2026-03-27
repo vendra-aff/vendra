@@ -37,6 +37,9 @@ const OrderDetailModal = ({ order, onClose }) => {
           <p>
             <strong>Total Price:</strong> ${order.total_price}
           </p>
+          <p>
+            <strong>Notes:</strong> {order.notes || '-'}
+          </p>
         </div>
 
         <div className="items-section">

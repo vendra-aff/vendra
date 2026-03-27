@@ -138,18 +138,22 @@ exports.createProductValidator = [
   body('price').isFloat({ gt: 0 }).withMessage('Price must be a positive number'),
   body('stock').isInt({ min: 0 }).withMessage('Stock must be a non-negative integer'),
   body('image_url').optional().isURL().withMessage('Image URL must be valid'),
-  body('discount_price')
+  body('discount_value')
     .optional()
-    .isFloat({ gt: 0 }).withMessage('Discount price must be a positive number')
+    .isFloat({ min: 0, max: 100 }).withMessage('Discount value must be a percentage between 0 and 100'),
+  body('commission_type')
+    .optional()
+    .isIn(['percentage', 'fixed']).withMessage('Commission type must be percentage or fixed'),
+  body('commission_rate')
+    .optional()
     .custom((value, { req }) => {
-      if (parseFloat(value) >= parseFloat(req.body.price)) {
-        throw new Error('Discount price must be less than the original price');
+      const isFixed = req.body.commission_type === 'fixed';
+      const max = isFixed ? Number.MAX_SAFE_INTEGER : 100;
+      if (isNaN(value) || value < 0 || value > max) {
+        throw new Error(isFixed ? 'Commission rate must be a positive number' : 'Commission rate must be a percentage between 0 and 100');
       }
       return true;
     }),
-  body('commission_rate')
-    .optional()
-    .isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
 ];
 
 exports.updateProductValidator = [
@@ -157,18 +161,22 @@ exports.updateProductValidator = [
   body('price').optional().isFloat({ gt: 0 }).withMessage('Price must be a positive number'),
   body('stock').optional().isInt({ min: 0 }).withMessage('Stock must be a non-negative integer'),
   body('image_url').optional().isURL().withMessage('Image URL must be valid'),
-  body('discount_price')
+  body('discount_value')
     .optional()
-    .isFloat({ gt: 0 }).withMessage('Discount price must be a positive number')
+    .isFloat({ min: 0, max: 100 }).withMessage('Discount value must be a percentage between 0 and 100'),
+  body('commission_type')
+    .optional()
+    .isIn(['percentage', 'fixed']).withMessage('Commission type must be percentage or fixed'),
+  body('commission_rate')
+    .optional()
     .custom((value, { req }) => {
-      if (req.body.price && parseFloat(value) >= parseFloat(req.body.price)) {
-        throw new Error('Discount price must be less than the original price');
+      const isFixed = req.body.commission_type === 'fixed';
+      const max = isFixed ? Number.MAX_SAFE_INTEGER : 100;
+      if (isNaN(value) || value < 0 || value > max) {
+        throw new Error(isFixed ? 'Commission rate must be a positive number' : 'Commission rate must be a percentage between 0 and 100');
       }
       return true;
     }),
-  body('commission_rate')
-    .optional()
-    .isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
 ];
 
 // === ORDER VALIDATORS ===

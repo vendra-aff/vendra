@@ -13,7 +13,7 @@ const { findStoreByUserId } = require('../models/storeModel');
 
 // Create Product 
 exports.createProduct = async (req, res) => {
-  const { name, price, description, stock, image_url, available_sizes, available_colors, category_id, discount_price, commission_rate } = req.body;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, category_id, discount_value, commission_rate, commission_type } = req.body;
 
   try {
     const storeRes = await findStoreByUserId(req.user.id);
@@ -26,12 +26,17 @@ exports.createProduct = async (req, res) => {
       return res.status(403).json({ error: 'Product limit reached (20 max)' });
     }
 
+    const discount_price = discount_value != null
+      ? parseFloat((parseFloat(price) * (1 - parseFloat(discount_value) / 100)).toFixed(2))
+      : null;
+
     const result = await createProduct(store.id, {
       name, price, description, stock, image_url,
       available_sizes, available_colors,
-      discount_price: discount_price || null,
+      discount_price,
       category_id: category_id || null,
-      commission_rate: commission_rate !== undefined ? commission_rate : null
+      commission_rate: commission_rate !== undefined ? commission_rate : null,
+      commission_type: commission_type !== undefined ? commission_type : undefined
     });
 
     res.status(201).json({ message: 'Product created successfully', productId: result.rows[0].id });
@@ -61,13 +66,19 @@ exports.getProducts = async (req, res) => {
 // Update product 
 exports.updateProduct = async (req, res) => {
   const productId = req.params.id;
-  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate } = req.body;
+  const { name, price, description, stock, image_url, available_sizes, available_colors, discount_value, category_id, commission_rate, commission_type } = req.body;
 
   try {
     const product = await getProductById(productId);
     if (!product) return res.status(404).json({ error: 'Product not found or deleted' });
 
-    await updateProduct(productId, { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate });
+    // Determine the effective price (use incoming price or fall back to the existing product price)
+    const effectivePrice = price != null ? parseFloat(price) : parseFloat(product.price);
+    const discount_price = discount_value != null
+      ? parseFloat((effectivePrice * (1 - parseFloat(discount_value) / 100)).toFixed(2))
+      : (discount_value === null ? null : undefined); // null clears it; undefined = no change
+
+    await updateProduct(productId, { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate, commission_type });
     res.json({ message: 'Product updated successfully' });
   } catch (err) {
     console.error('Update product error:', err);

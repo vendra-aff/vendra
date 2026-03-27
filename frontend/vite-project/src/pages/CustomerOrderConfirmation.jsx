@@ -6,7 +6,7 @@ const CustomerOrderConfirmation = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state || {};
-  const { orderId, items = [], total = 0, storeName = '', storeSlug } = state;
+  const { orderId, items = [], total = 0, storeName = '', storeSlug, notes = '' } = state;
 
   return (
     <div className="order-confirmation">
@@ -68,6 +68,12 @@ const CustomerOrderConfirmation = () => {
         )}
 
         <h3 className="total">Total: ${Number(total).toFixed(2)}</h3>
+        {notes && (
+          <div className="order-notes" style={{ marginTop: '20px', padding: '15px', background: '#f9f9f9', borderRadius: '8px', borderLeft: '4px solid #4CAF50' }}>
+            <h4 style={{ margin: '0 0 10px 0', color: '#333' }}>Order Notes</h4>
+            <p style={{ margin: '0', color: '#555', whiteSpace: 'pre-wrap' }}>{notes}</p>
+          </div>
+        )}
       </div>
 
       {/* CTA */}

@@ -22,8 +22,20 @@ dotenv.config();
 const app = express();
 
 // Middleware
+const allowedOrigins = [
+  'https://vendra-io-1.onrender.com',
+  'http://localhost:5173',
+  'http://localhost:5174'
+];
 app.use(cors({
-  origin: 'https://vendra-io-1.onrender.com',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (e.g. Postman, curl)
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 app.use(express.json()); // for parsing JSON requests

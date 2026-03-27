@@ -21,7 +21,8 @@ const BrowseProducts = () => {
     name: '',
     email: '',
     location: '',
-    phone: ''
+    phone: '',
+    notes: ''
   });
 
   const [message, setMessage] = useState('');
@@ -133,6 +134,7 @@ const BrowseProducts = () => {
         location: customer.location,
         phone: customer.phone,
         payment_method: 'cash_on_delivery',
+        notes: customer.notes,
         items,
         total_price: getTotalPrice()
       };
@@ -147,7 +149,8 @@ const BrowseProducts = () => {
           items: cartItems,
           total: getTotalPrice(),
           storeName: store?.name || '',
-          storeSlug: slug
+          storeSlug: slug,
+          notes: customer.notes
         }
       });
 
