@@ -7,6 +7,8 @@ import EditProductModal from '../components/EditProductModal';
 import DeleteProductModal from '../components/DeleteProductModal';
 import LowStockModal from '../components/LowStockModal';
 import ProductDetailModal from '../components/ProductDetailModal';
+import AddCategoryModal from '../components/AddCategoryModal';
+import CategoryDetailsModal from '../components/CategoryDetailsModal';
 import useAuthGuard from '../hooks/useAuthGuard';
 import useSubscriptionGuard from '../hooks/useSubscriptionGuard';
 import Sidebar from "../components/Sidebar";
@@ -26,13 +28,18 @@ const Product = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [lowStockCount, setLowStockCount] = useState(0);
 
+  // Category state
+  const [categories, setCategories] = useState([]);
+  const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+
 
   const token = localStorage.getItem('token');
 
   // Fetch products
   const fetchProducts = async () => {
     try {
-      const res = await axios.get('https://vendra-io.onrender.com/api/products', {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/products`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -49,9 +56,20 @@ const Product = () => {
     }
   };
 
+  const fetchCategories = async () => {
+    try {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/categories`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCategories(res.data);
+    } catch (err) {
+      console.error('Failed to fetch categories');
+    }
+  };
+
   const fetchLowStockProducts = async () => {
     try {
-      const res = await axios.get('https://vendra-io.onrender.com/api/products/low-stock', {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/products/low-stock`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -65,10 +83,10 @@ const Product = () => {
   const fetchCounts = async () => {
     try {
       const [totalRes, lowStockRes] = await Promise.all([
-        axios.get('https://vendra-io.onrender.com/api/products/count', {
+        axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/products/count`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        axios.get('https://vendra-io.onrender.com/api/products/low-stock?threshold=5', {
+        axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/products/low-stock?threshold=5`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -82,8 +100,9 @@ const Product = () => {
 
   useEffect(() => {
     fetchProducts();
-    fetchCounts(); // <-- add this line
+    fetchCounts();
     fetchLowStockProducts();
+    fetchCategories();
   }, []);
 
   const handleProductAdded = () => {
@@ -113,7 +132,26 @@ const Product = () => {
             </div>
           </div>
 
-
+          <div className="categories-section" style={{ margin: '20px 0' }}>
+            <h3 style={{ marginBottom: '10px' }}>Categories</h3>
+            <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '10px' }}>
+              <button 
+                className="save-btn" 
+                style={{ whiteSpace: 'nowrap' }}
+                onClick={() => setShowAddCategoryModal(true)}>
+                + Add Category
+              </button>
+              {categories.map(cat => (
+                <div 
+                  key={cat.id} 
+                  onClick={() => setSelectedCategory(cat)}
+                  style={{ padding: '10px 15px', background: '#f5f5f5', borderRadius: '8px', cursor: 'pointer', border: '1px solid #ddd', whiteSpace: 'nowrap', fontWeight: 'bold' }}
+                >
+                  {cat.name}
+                </div>
+              ))}
+            </div>
+          </div>
 
           {lowStockProducts.length > 0 && (
             <div className="low-stock-alert">
@@ -134,6 +172,7 @@ const Product = () => {
             <AddProductModal
               onClose={() => setShowModal(false)}
               onProductAdded={handleProductAdded}
+              categories={categories}
             />
           )}
           {loading && <p>Loading products...</p>}
@@ -157,13 +196,22 @@ const Product = () => {
                   <tr key={prod.id}>
                     <td>
                       <img
-                        src={prod.image_url || 'https://via.placeholder.com/50'}
+                        src={prod.image_url || 'https://placehold.co/50x50'}
                         alt={prod.name}
                         className="product-image"
                       />
                     </td>
                     <td>{prod.name}</td>
-                    <td>{prod.price}</td>
+                    <td>
+                      {prod.discount_price ? (
+                        <>
+                          <span className="original-price">${Number(prod.price).toFixed(2)}</span>
+                          <span className="discounted-price">${Number(prod.discount_price).toFixed(2)}</span>
+                        </>
+                      ) : (
+                        `$${Number(prod.price).toFixed(2)}`
+                      )}
+                    </td>
                     <td>
                       {prod.stock <= 5 ? (
                         <span style={{ color: '#d32f2f', fontWeight: 'bold' }}>
@@ -203,6 +251,7 @@ const Product = () => {
               product={editingProduct}
               onClose={() => setEditingProduct(null)}
               onProductUpdated={handleProductAdded}
+              categories={categories}
             />
           )}
           {deletingProduct && (
@@ -224,6 +273,29 @@ const Product = () => {
             <ProductDetailModal
               product={selectedProduct}
               onClose={() => setSelectedProduct(null)}
+            />
+          )}
+
+          {showAddCategoryModal && (
+            <AddCategoryModal 
+              onClose={() => setShowAddCategoryModal(false)}
+              onCategoryAdded={fetchCategories}
+            />
+          )}
+
+          {selectedCategory && (
+            <CategoryDetailsModal 
+              category={selectedCategory}
+              products={products.filter(p => p.category_id === selectedCategory.id)}
+              onClose={() => setSelectedCategory(null)}
+              onCategoryUpdated={fetchCategories}
+              onCategoryDeleted={() => {
+                fetchCategories();
+                fetchProducts(); // Refresh products if cascade happened
+              }}
+              onProductUpdated={() => {
+                fetchProducts();
+              }}
             />
           )}
 

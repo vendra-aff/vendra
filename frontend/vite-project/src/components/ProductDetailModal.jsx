@@ -16,7 +16,24 @@ const ProductDetailModal = ({ product, onClose }) => {
         />
 
         <p><strong>Name:</strong> {product.name}</p>
-        <p><strong>Price:</strong> ${Number(product.price).toFixed(2)}</p>
+        <p>
+          <strong>Price:</strong>{" "}
+          {product.discount_price ? (
+            <>
+              <span style={{ textDecoration: 'line-through', color: '#888', marginRight: '10px' }}>
+                ${Number(product.price).toFixed(2)}
+              </span>
+              <span style={{ color: '#e53e3e', fontWeight: 'bold' }}>
+                ${Number(product.discount_price).toFixed(2)}
+              </span>
+              <span style={{ marginLeft: '10px', background: '#ffe5e5', color: '#e53e3e', padding: '2px 6px', borderRadius: '4px', fontSize: '0.85rem' }}>
+                -{Math.round((1 - parseFloat(product.discount_price) / parseFloat(product.price)) * 100)}%
+              </span>
+            </>
+          ) : (
+            `$${Number(product.price).toFixed(2)}`
+          )}
+        </p>
         <p><strong>Stock:</strong> {product.stock}</p>
         <p><strong>Description:</strong> {product.description || "—"}</p>
 

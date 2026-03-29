@@ -28,7 +28,7 @@ const StoreSettingsModal = ({ onClose }) => {
 
   const fetchStore = async () => {
     try {
-      const res = await axios.get('https://vendra-io.onrender.com/api/store', {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/store`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -123,7 +123,7 @@ const StoreSettingsModal = ({ onClose }) => {
     formDataUpload.append('file', file);
 
     try {
-      const res = await axios.post('https://vendra-io.onrender.com/api/upload', formDataUpload, {
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/upload`, formDataUpload, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',
@@ -146,7 +146,7 @@ const StoreSettingsModal = ({ onClose }) => {
 
     try {
       await axios.put(
-        'https://vendra-io.onrender.com/api/store/update',
+        `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/store/update`,
         {
           ...formData,
           about: JSON.stringify(formData.about.filter((offer) => offer.trim() !== '')),

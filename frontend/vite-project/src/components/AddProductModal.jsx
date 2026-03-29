@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import '../styles/modal.css';
 
-const AddProductModal = ({ onClose, onProductAdded }) => {
+const AddProductModal = ({ onClose, onProductAdded, categories = [] }) => {
   const [form, setForm] = useState({
     name: '',
     price: '',
@@ -12,6 +12,8 @@ const AddProductModal = ({ onClose, onProductAdded }) => {
     image_url: '',
     available_sizes: [],
     available_colors: [],
+    category_id: '',
+    discount_value: '',
   });
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -64,7 +66,7 @@ const AddProductModal = ({ onClose, onProductAdded }) => {
     formDataUpload.append('file', file);
 
     try {
-      const res = await axios.post('https://vendra-io.onrender.com/api/upload', formDataUpload, {
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/upload`, formDataUpload, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',
@@ -81,9 +83,12 @@ const AddProductModal = ({ onClose, onProductAdded }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    const payload = { 
+      ...form, 
+      discount_value: form.discount_value === '' ? null : form.discount_value 
+    };
     try {
-      const res = await axios.post('https://vendra-io.onrender.com/api/products', form, {
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/products`, payload, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -126,6 +131,17 @@ const AddProductModal = ({ onClose, onProductAdded }) => {
             step="0.01"
             required
           />
+          <label>Discount (%)</label>
+          <input
+            type="number"
+            name="discount_value"
+            placeholder="Discount percentage (e.g. 10)"
+            value={form.discount_value}
+            onChange={handleChange}
+            min="0"
+            max="100"
+            step="0.01"
+          />
           <label>Description</label>
           <input
             type="text"
@@ -143,6 +159,21 @@ const AddProductModal = ({ onClose, onProductAdded }) => {
             onChange={handleChange}
             required
           />
+
+          <label>Category (Optional)</label>
+          <select
+            name="category_id"
+            value={form.category_id}
+            onChange={handleChange}
+            style={{ width: '100%', padding: '10px', marginBottom: '15px', borderRadius: '4px', border: '1px solid #ccc' }}
+          >
+            <option value="">No Category</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
 
           {/* Sizes */}
           <label>Available Sizes (up to 3)</label>

@@ -161,6 +161,18 @@
   background-color: #f5f0ff;
 }
 
+.original-price {
+  text-decoration: line-through;
+  color: #a0aec0;
+  font-size: 0.85rem;
+  margin-right: 0.5rem;
+}
+
+.discounted-price {
+  color: #e53e3e;
+  font-weight: 700;
+}
+
 /* Product Image */
 td .product-image {
   width: 60px;

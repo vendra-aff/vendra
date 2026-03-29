@@ -17,7 +17,7 @@ const ChangeEmailModal = ({ onClose, onEmailUpdated }) => {
 
     try {
       await axios.put(
-        'https://vendra-io.onrender.com/api/profile/email',
+        `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/profile/email`,
         { email },
         {
           headers: {

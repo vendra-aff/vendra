@@ -8,7 +8,7 @@ const DeleteProductModal = ({ product, onClose, onProductDeleted }) => {
 
   const handleDelete = async () => {
     try {
-      await axios.delete(`https://vendra-io.onrender.com/api/products/${product.id}`, {
+      await axios.delete(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/products/${product.id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 

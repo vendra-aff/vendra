@@ -3,14 +3,26 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import '../styles/modal.css';
 
-const EditProductModal = ({ product, onClose, onProductUpdated }) => {
+const EditProductModal = ({ product, onClose, onProductUpdated, categories = [] }) => {
   const [form, setForm] = useState({ ...product });
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
   const token = localStorage.getItem('token');
 
   useEffect(() => {
-    setForm({ ...product });
+    let discountVal = '';
+    if (product.price && product.discount_price) {
+      const p = parseFloat(product.price);
+      const dp = parseFloat(product.discount_price);
+      if (p > 0) {
+        discountVal = (((p - dp) / p) * 100).toFixed(2);
+      }
+    }
+    setForm({ 
+      ...product, 
+      category_id: product.category_id || '',
+      discount_value: discountVal
+    });
   }, [product]);
 
   const handleChange = (e) => {
@@ -60,7 +72,7 @@ const EditProductModal = ({ product, onClose, onProductUpdated }) => {
     formDataUpload.append('file', file);
 
     try {
-      const res = await axios.post('https://vendra-io.onrender.com/api/upload', formDataUpload, {
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/upload`, formDataUpload, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',
@@ -77,8 +89,12 @@ const EditProductModal = ({ product, onClose, onProductUpdated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const payload = { 
+      ...form, 
+      discount_value: form.discount_value === '' ? null : form.discount_value 
+    };
     try {
-      await axios.put(`https://vendra-io.onrender.com/api/products/${product.id}`, form, {
+      await axios.put(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/products/${product.id}`, payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
       onProductUpdated();
@@ -114,6 +130,18 @@ const EditProductModal = ({ product, onClose, onProductUpdated }) => {
             placeholder="Price"
             required
           />
+          
+          <label>Discount (%)</label>
+          <input
+            type="number"
+            name="discount_value"
+            value={form.discount_value}
+            onChange={handleChange}
+            placeholder="Discount percentage (e.g. 10)"
+            min="0"
+            max="100"
+            step="0.01"
+          />
 
           <label>Description</label>
           <input
@@ -133,6 +161,21 @@ const EditProductModal = ({ product, onClose, onProductUpdated }) => {
             placeholder="Stock"
             required
           />
+
+          <label>Category (Optional)</label>
+          <select
+            name="category_id"
+            value={form.category_id || ''}
+            onChange={handleChange}
+            style={{ width: '100%', padding: '10px', marginBottom: '15px', borderRadius: '4px', border: '1px solid #ccc' }}
+          >
+            <option value="">No Category</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
 
           {/* Sizes */}
           <label>Available Sizes (up to 3)</label>

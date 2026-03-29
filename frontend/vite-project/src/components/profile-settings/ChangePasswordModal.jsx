@@ -18,7 +18,7 @@ const ChangePasswordModal = ({ onClose }) => {
 
     try {
       await axios.put(
-        'https://vendra-io.onrender.com/api/profile/password',
+        `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/profile/password`,
         { oldPassword, newPassword },
         {
           headers: { Authorization: `Bearer ${token}` },

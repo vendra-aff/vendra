@@ -11,7 +11,7 @@ const SubscriptionModal = ({ onClose }) => {
   useEffect(() => {
     const fetchSubscription = async () => {
       try {
-        const res = await axios.get('https://vendra-io.onrender.com/api/subscribe/status', {
+        const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/subscribe/status`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setSubscription(res.data);

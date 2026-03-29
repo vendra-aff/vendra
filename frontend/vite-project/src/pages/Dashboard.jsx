@@ -17,7 +17,7 @@ const Dashboard = () => {
   useEffect(() => {
     const token = localStorage.getItem('token');
     axios
-      .get('https://vendra-io.onrender.com/api/dashboard', {
+      .get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/dashboard`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       .then(res => setStats(res.data))

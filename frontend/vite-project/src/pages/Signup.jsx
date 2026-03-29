@@ -13,7 +13,7 @@ const Signup = () => {
   const handleSubmit = async e => {
     e.preventDefault();
     try {
-      const res = await axios.post('https://vendra-io.onrender.com/api/auth/signup', form);
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/signup`, form);
       setMsg(res.data.message);
 
       setTimeout(() => {

@@ -9,13 +9,15 @@ const Storefront = () => {
   const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
 
   useEffect(() => {
     const fetchStoreData = async () => {
       try {
-        const res = await axios.get(`https://vendra-io.onrender.com/api/storefront/${slug}`);
+        const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/storefront/${slug}`);
         setStore(res.data.store);
         setProducts(res.data.products || []);
+        setCategories(res.data.categories || []);
       } catch (err) {
         console.error('Error fetching store:', err);
       } finally {
@@ -96,6 +98,32 @@ const Storefront = () => {
           </section>
         )}
 
+        {categories.length > 0 && (
+          <section id="categories" className="store-categories" style={{ textAlign: 'center', padding: '40px 20px' }}>
+            <h2>Shop by Category</h2>
+            <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
+              {categories.map(cat => (
+                <button 
+                  key={cat.id} 
+                  className="category-btn"
+                  onClick={() => navigate(`/store/${slug}/products?category=${cat.id}`)}
+                  style={{ padding: '10px 25px', borderRadius: '30px', border: '2px solid #333', background: '#fff', color: '#333', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.2s', fontSize: '1rem' }}
+                  onMouseEnter={(e) => { e.target.style.background = '#333'; e.target.style.color = '#fff'; }}
+                  onMouseLeave={(e) => { e.target.style.background = '#fff'; e.target.style.color = '#333'; }}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => navigate(`/store/${slug}/products`)}
+              style={{ marginTop: '25px', padding: '10px 25px', background: '#f5f5f5', border: 'none', borderRadius: '30px', cursor: 'pointer', fontWeight: 'bold' }}
+            >
+              View All Products
+            </button>
+          </section>
+        )}
+
         {/* 🛍️ Product Carousel */}
         {products && products.length > 0 && (
           <section id="products" className="product-carousel-section">
@@ -119,7 +147,7 @@ const Storefront = () => {
         )}
 
         {/* 💬 Feedback Section */}
-        {store.feedbacks && store.feedbacks.length > 0 && (
+        {Array.isArray(store.feedbacks) && store.feedbacks.length > 0 && (
           <section id="feedback" className="feedback-section">
             <h2>Customer Feedback</h2>
             <ul>

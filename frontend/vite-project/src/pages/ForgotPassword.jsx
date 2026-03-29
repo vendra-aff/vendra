@@ -9,7 +9,7 @@ const ForgotPassword = () => {
   const handleSubmit = async e => {
     e.preventDefault();
     try {
-      const res = await axios.post('https://vendra-io.onrender.com/api/auth/forgot-password', { email });
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/forgot-password`, { email });
       setMsg(`Reset link sent: ${res.data.resetLink}`);
     } catch (err) {
       setMsg(err.response?.data?.message || 'Error sending reset link');

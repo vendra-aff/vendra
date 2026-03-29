@@ -10,6 +10,8 @@ const BrowseProducts = () => {
 
   const [store, setStore] = useState(null);
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Cart state
@@ -35,9 +37,16 @@ const BrowseProducts = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get(`https://vendra-io.onrender.com/api/storefront/${slug}`);
+        const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/storefront/${slug}`);
         setStore(res.data.store);
         setProducts(res.data.products);
+        setCategories(res.data.categories || []);
+
+        const searchParams = new URLSearchParams(window.location.search);
+        const catId = searchParams.get('category');
+        if (catId) {
+          setSelectedCategory(Number(catId));
+        }
       } catch (err) {
         console.error('Error fetching store:', err);
       } finally {
@@ -80,7 +89,7 @@ const BrowseProducts = () => {
         {
           ...product,
           quantity: 1,
-          price: Number(product.price),
+          price: product.discount_price ? Number(product.discount_price) : Number(product.price),
           selected_size: options.size || null,
           selected_color: options.color || null
         }
@@ -139,7 +148,7 @@ const BrowseProducts = () => {
         total_price: getTotalPrice()
       };
 
-      const res = await axios.post(`https://vendra-io.onrender.com/api/orders`, payload);
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders`, payload);
       const orderId = res.data?.orderId;
 
       // Redirect to confirmation page with full cart items (includes name/image)
@@ -165,6 +174,10 @@ const BrowseProducts = () => {
   if (loading) return <div>Loading...</div>;
   if (!store) return <div>Store not found</div>;
 
+  const displayedProducts = selectedCategory 
+    ? products.filter(p => p.category_id === selectedCategory)
+    : products;
+
   return (
     <div className="browse-products-container">
       <div className="products-header">
@@ -175,8 +188,28 @@ const BrowseProducts = () => {
         </button>
       </div>
 
+      {categories.length > 0 && (
+        <div className="categories-filter" style={{ display: 'flex', gap: '10px', overflowX: 'auto', padding: '15px 20px', background: '#fff', borderBottom: '1px solid #eee' }}>
+          <button 
+            onClick={() => setSelectedCategory(null)}
+            style={{ padding: '8px 16px', borderRadius: '20px', border: selectedCategory === null ? '2px solid #000' : '1px solid #ccc', background: selectedCategory === null ? '#000' : '#fff', color: selectedCategory === null ? '#fff' : '#333', cursor: 'pointer', whiteSpace: 'nowrap' }}
+          >
+            All Products
+          </button>
+          {categories.map(cat => (
+            <button 
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              style={{ padding: '8px 16px', borderRadius: '20px', border: selectedCategory === cat.id ? '2px solid #000' : '1px solid #ccc', background: selectedCategory === cat.id ? '#000' : '#fff', color: selectedCategory === cat.id ? '#fff' : '#333', cursor: 'pointer', whiteSpace: 'nowrap' }}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="product-grid">
-        {products.map((product) => {
+        {displayedProducts.map((product) => {
           const selected = selectedOptions[product.id] || {};
 
           return (
@@ -185,7 +218,19 @@ const BrowseProducts = () => {
               <div className="product-info">
                 <h3>{product.name}</h3>
                 <p>{product.description}</p>
-                <p className="price">${Number(product.price).toFixed(2)}</p>
+                {product.discount_price ? (
+                  <>
+                    <div className="discount-badge">
+                      Save {Math.round((1 - parseFloat(product.discount_price) / parseFloat(product.price)) * 100)}%
+                    </div>
+                    <p className="price">
+                      <span className="original-price-browse">${Number(product.price).toFixed(2)}</span>
+                      <span className="discounted-price-browse">${Number(product.discount_price).toFixed(2)}</span>
+                    </p>
+                  </>
+                ) : (
+                  <p className="price">${Number(product.price).toFixed(2)}</p>
+                )}
                 {product.stock_alert && <p className="stock-alert">{product.stock_alert}</p>}
 
                 {/* Sizes */}
