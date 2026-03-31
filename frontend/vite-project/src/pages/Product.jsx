@@ -188,6 +188,7 @@ const Product = () => {
                   <th>Name</th>
                   <th>Price ($)</th>
                   <th>Stock</th>
+                  <th>Commission</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -219,6 +220,15 @@ const Product = () => {
                         </span>
                       ) : (
                         prod.stock
+                      )}
+                    </td>
+                    <td>
+                      {prod.commission_rate !== null ? (
+                        <span style={{ fontSize: '0.9rem', color: '#64748b' }}>
+                          {prod.commission_type === 'fixed' ? `$${Number(prod.commission_rate).toFixed(2)}` : `${prod.commission_rate}%`}
+                        </span>
+                      ) : (
+                        <span style={{ color: '#cbd5e1' }}>—</span>
                       )}
                     </td>
                     <td>

@@ -85,6 +85,7 @@ const Orders = () => {
                   <th>Phone</th>
                   <th>Email</th>
                   <th>Location</th>
+                  <th>Affiliate</th>
                   <th>Status</th>
                   <th>Total ($)</th>
                   <th>Date</th>
@@ -99,6 +100,7 @@ const Orders = () => {
                     <td>{order.phone}</td>
                     <td>{order.customer_email}</td>
                     <td>{order.location}</td>
+                    <td>{order.affiliate_name || '-'}</td>
                     <td>
                       <span className={`status-badge status-${order.status}`}>
                         {order.status}

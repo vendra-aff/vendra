@@ -57,6 +57,7 @@ const Sidebar = () => {
             <Link to="/dashboard">📊</Link>
             <Link to="/products">📦</Link>
             <Link to="/orders">🛒</Link>
+            <Link to="/affiliates">🤝</Link>
             <Link to="/settings">⚙️</Link>
           </div>
         </div>
@@ -81,6 +82,9 @@ const Sidebar = () => {
           </Link> 
           <Link to="/orders" onClick={() => setSidebarOpen(false)}>
             🛒 <span>Orders</span>
+          </Link> 
+          <Link to="/affiliates" onClick={() => setSidebarOpen(false)}>
+            🤝 <span>Affiliates</span>
           </Link> 
           <Link to="/settings" onClick={() => setSidebarOpen(false)}>
             ⚙️ <span>Settings</span>

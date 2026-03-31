@@ -383,3 +383,30 @@
 .recent-orders-box {
   animation-delay: 0.1s;
 }
+
+/* Notice Banner */
+.notice-banner {
+  background: #eff6ff;
+  border-left: 4px solid #3b82f6;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  width: 90%;
+  animation: fadeIn 0.4s ease forwards;
+}
+
+.notice-icon {
+  font-size: 1.25rem;
+  color: #3b82f6;
+}
+
+.notice-text {
+  color: #1e40af;
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin: 0;
+}

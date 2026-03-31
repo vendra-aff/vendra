@@ -38,6 +38,13 @@ const Dashboard = () => {
         <div className="dashboard-container">
           <h2>📊 Dashboard</h2>
 
+          <div className="notice-banner">
+            <span className="notice-icon">ℹ️</span>
+            <p className="notice-text">
+              <strong>Note:</strong> Only the orders that are set as <strong>"delivered"</strong> are calculated as "sales".
+            </p>
+          </div>
+
           <div className="dashboard-cards">
             <div className="card">🛒 Sales: {stats.salesCount}</div>
             <div className="card">📦 Products: {stats.productCount}</div>

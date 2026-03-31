@@ -82,4 +82,16 @@
     transform: translateY(0);
   }
 }
+
+.coupon-code {
+  font-family: monospace;
+  background: #f1f5f9;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid #e2e8f0;
+  margin-left: 0.5rem;
+}
   

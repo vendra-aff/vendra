@@ -15,6 +15,7 @@ import CustomerOrderConfirmation from './pages/CustomerOrderConfirmation';
 import SubscriptionPlans from './pages/SubscriptionPlans';
 import SubscriptionExpired from './pages/SubscriptionExpired';
 import SubscribeFailed from './pages/SubscribeFailed';
+import Affiliates from './pages/Affiliates';
 
 
 
@@ -42,6 +43,7 @@ function App() {
           <Route path="/store/:slug" element={<Storefront />} />
           <Route path="/store/:slug/products" element={<BrowseProducts />} />
           <Route path="/order-confirmation" element={<CustomerOrderConfirmation />} />
+          <Route path="/affiliates" element={<Affiliates />} />
 
 
 

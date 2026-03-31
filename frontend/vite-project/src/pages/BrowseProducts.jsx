@@ -18,6 +18,11 @@ const BrowseProducts = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  // Coupon state
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponMessage, setCouponMessage] = useState('');
+
   // Customer info
   const [customer, setCustomer] = useState({
     name: '',
@@ -56,7 +61,29 @@ const BrowseProducts = () => {
     fetchData();
   }, [slug]);
 
-  // (Replaced selects with button-based selectors below)
+  const handleApplyCoupon = async () => {
+    if (!couponCode) return;
+    try {
+      setCouponMessage('Validating...');
+      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/affiliates/validate`, {
+        store_slug: slug,
+        coupon_code: couponCode
+      });
+      if (res.data.valid) {
+        setAppliedCoupon(res.data);
+        setCouponMessage(`✅ Coupon applied! ${res.data.discount_value}% discount will be applied to your total.`);
+      }
+    } catch (err) {
+      setCouponMessage(err.response?.data?.message || 'Invalid or inactive coupon code.');
+      setAppliedCoupon(null);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode('');
+    setCouponMessage('');
+  };
 
   // Cart functions
   const addToCart = (product) => {
@@ -108,12 +135,24 @@ const BrowseProducts = () => {
     );
   };
 
-  const getTotalPrice = () => {
+  const toggleCart = () => setIsCartOpen(!isCartOpen);
+
+  const getSubtotal = () => {
     return cartItems.reduce((sum, item) => sum + (Number(item.price) * item.quantity), 0);
   };
 
-  const clearCart = () => setCartItems([]);
-  const toggleCart = () => setIsCartOpen(!isCartOpen);
+  const getTotalPrice = () => {
+    const subtotal = getSubtotal();
+    if (appliedCoupon) {
+      return subtotal * (1 - parseFloat(appliedCoupon.discount_value) / 100);
+    }
+    return subtotal;
+  };
+
+  const clearCart = () => {
+    setCartItems([]);
+    handleRemoveCoupon();
+  };
 
   // Place order
   const handlePlaceOrder = async () => {
@@ -128,8 +167,8 @@ const BrowseProducts = () => {
       product_id: item.id,
       quantity: item.quantity,
       price: Number(item.price),
-      selected_size: item.size || null,
-      selected_color: item.color || null
+      selected_size: item.selected_size || null,
+      selected_color: item.selected_color || null
     }));
 
     try {
@@ -145,13 +184,14 @@ const BrowseProducts = () => {
         payment_method: 'cash_on_delivery',
         notes: customer.notes,
         items,
-        total_price: getTotalPrice()
+        total_price: getSubtotal(), // Send SUBTOTAL as the backend applies discount
+        coupon_code: appliedCoupon ? couponCode : null
       };
 
       const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders`, payload);
       const orderId = res.data?.orderId;
 
-      // Redirect to confirmation page with full cart items (includes name/image)
+      // Redirect to confirmation page
       navigate(`/order-confirmation`, {
         state: {
           orderId,
@@ -159,7 +199,8 @@ const BrowseProducts = () => {
           total: getTotalPrice(),
           storeName: store?.name || '',
           storeSlug: slug,
-          notes: customer.notes
+          notes: customer.notes,
+          discount: appliedCoupon ? (getSubtotal() * (parseFloat(appliedCoupon.discount_value) / 100)) : 0
         }
       });
 
@@ -174,7 +215,7 @@ const BrowseProducts = () => {
   if (loading) return <div>Loading...</div>;
   if (!store) return <div>Store not found</div>;
 
-  const displayedProducts = selectedCategory 
+  const displayedProducts = selectedCategory
     ? products.filter(p => p.category_id === selectedCategory)
     : products;
 
@@ -190,14 +231,14 @@ const BrowseProducts = () => {
 
       {categories.length > 0 && (
         <div className="categories-filter" style={{ display: 'flex', gap: '10px', overflowX: 'auto', padding: '15px 20px', background: '#fff', borderBottom: '1px solid #eee' }}>
-          <button 
+          <button
             onClick={() => setSelectedCategory(null)}
             style={{ padding: '8px 16px', borderRadius: '20px', border: selectedCategory === null ? '2px solid #000' : '1px solid #ccc', background: selectedCategory === null ? '#000' : '#fff', color: selectedCategory === null ? '#fff' : '#333', cursor: 'pointer', whiteSpace: 'nowrap' }}
           >
             All Products
           </button>
           {categories.map(cat => (
-            <button 
+            <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
               style={{ padding: '8px 16px', borderRadius: '20px', border: selectedCategory === cat.id ? '2px solid #000' : '1px solid #ccc', background: selectedCategory === cat.id ? '#000' : '#fff', color: selectedCategory === cat.id ? '#fff' : '#333', cursor: 'pointer', whiteSpace: 'nowrap' }}
@@ -301,8 +342,16 @@ const BrowseProducts = () => {
         cartItems={cartItems}
         onRemoveItem={removeFromCart}
         onUpdateQuantity={(id, size, color, qty) => updateQuantity(id, size, color, qty)}
-        totalPrice={getTotalPrice()}
-        customer={customer}
+        totalPrice={getSubtotal()}
+        customer={{
+          ...customer,
+          coupon_code: couponCode,
+          appliedCoupon: appliedCoupon,
+          couponMessage: couponMessage,
+          handleApplyCoupon,
+          handleRemoveCoupon,
+          setCouponCode
+        }}
         setCustomer={setCustomer}
         onPlaceOrder={handlePlaceOrder}
         orderLoading={orderLoading}

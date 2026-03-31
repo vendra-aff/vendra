@@ -40,6 +40,11 @@ const OrderDetailModal = ({ order, onClose }) => {
           <p>
             <strong>Notes:</strong> {order.notes || '-'}
           </p>
+          {order.affiliate_name && (
+            <p>
+              <strong>Affiliate Source:</strong> {order.affiliate_name} <span className="coupon-code">{order.affiliate_coupon}</span>
+            </p>
+          )}
         </div>
 
         <div className="items-section">

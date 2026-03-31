@@ -14,6 +14,8 @@ const AddProductModal = ({ onClose, onProductAdded, categories = [] }) => {
     available_colors: [],
     category_id: '',
     discount_value: '',
+    commission_rate: '',
+    commission_type: 'percentage',
   });
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -150,6 +152,28 @@ const AddProductModal = ({ onClose, onProductAdded, categories = [] }) => {
             value={form.description}
             onChange={handleChange}
           />
+
+          <div style={{ display: 'flex', gap: '15px' }}>
+            <div style={{ flex: 1 }}>
+              <label>Commission Rate</label>
+              <input
+                type="number"
+                name="commission_rate"
+                placeholder={form.commission_type === 'fixed' ? 'Amount (e.g. 5.00)' : 'Percentage (e.g. 10)'}
+                value={form.commission_rate}
+                onChange={handleChange}
+                step="0.01"
+                min="0"
+              />
+            </div>
+            <div style={{ width: '150px' }}>
+              <label>Type</label>
+              <select name="commission_type" value={form.commission_type} onChange={handleChange} style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}>
+                <option value="percentage">Percentage (%)</option>
+                <option value="fixed">Fixed ($)</option>
+              </select>
+            </div>
+          </div>
           <label>Stock Number</label>
           <input
             type="number"
