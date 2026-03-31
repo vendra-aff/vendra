@@ -23,6 +23,12 @@ exports.getStorefrontData = async (req, res) => {
       [storeData.id]
     );
 
+    // 2.5 Get categories for this store
+    const categoriesResult = await pool.query(
+      'SELECT * FROM categories WHERE store_id = $1 ORDER BY created_at DESC',
+      [storeData.id]
+    );
+
     // Parse JSON fields safely
     const products = productsResult.rows.map((p) => ({
       ...p,
@@ -50,6 +56,7 @@ exports.getStorefrontData = async (req, res) => {
         tiktok_url: storeData.tiktok_url || null
       },
       products,
+      categories: categoriesResult.rows
     });
   } catch (err) {
     console.error('Error fetching storefront data:', err);

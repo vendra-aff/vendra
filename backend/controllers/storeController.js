@@ -5,10 +5,19 @@ exports.createStore = async (req, res) => {
   const { name, slug, description, logo_url, about, background_url, feedbacks, contact_number, instagram_url, tiktok_url, delivery_man_contact_number } = req.body;
 
   if (!name || !slug) return res.status(400).json({ error: 'Store name and slug are required' });
-  if (about && Array.isArray(about) && about.length > 3) {
+  let parsedAbout = about;
+  if (typeof about === 'string') {
+    try { parsedAbout = JSON.parse(about); } catch (e) { parsedAbout = []; }
+  }
+  let parsedFeedbacks = feedbacks;
+  if (typeof feedbacks === 'string') {
+    try { parsedFeedbacks = JSON.parse(feedbacks); } catch (e) { parsedFeedbacks = []; }
+  }
+
+  if (parsedAbout && Array.isArray(parsedAbout) && parsedAbout.length > 3) {
     return res.status(400).json({ error: 'A maximum of 3 offers are allowed.' });
   }
-  if (feedbacks && Array.isArray(feedbacks) && feedbacks.length > 3) {
+  if (parsedFeedbacks && Array.isArray(parsedFeedbacks) && parsedFeedbacks.length > 3) {
     return res.status(400).json({ error: 'A maximum of 3 feedbacks are allowed.' });
   }
 
@@ -24,9 +33,9 @@ exports.createStore = async (req, res) => {
       slug,
       description: description || '',
       logo_url: logo_url || '',
-      about: about || [],
+      about: parsedAbout || [],
       background_url: background_url || '',
-      feedbacks: feedbacks || [],
+      feedbacks: parsedFeedbacks || [],
       contact_number: contact_number || null,
       instagram_url: instagram_url || null,
       tiktok_url: tiktok_url || null,
@@ -59,10 +68,19 @@ exports.updateStore = async (req, res) => {
   const { name, slug, description, logo_url, about, background_url, feedbacks, contact_number, instagram_url, tiktok_url, delivery_man_contact_number } = req.body;
 
   if (!name || !slug) return res.status(400).json({ error: 'Store name and slug are required' });
-  if (about && Array.isArray(about) && about.length > 3) {
+  let parsedAbout = about;
+  if (typeof about === 'string') {
+    try { parsedAbout = JSON.parse(about); } catch (e) { parsedAbout = []; }
+  }
+  let parsedFeedbacks = feedbacks;
+  if (typeof feedbacks === 'string') {
+    try { parsedFeedbacks = JSON.parse(feedbacks); } catch (e) { parsedFeedbacks = []; }
+  }
+
+  if (parsedAbout && Array.isArray(parsedAbout) && parsedAbout.length > 3) {
     return res.status(400).json({ error: 'A maximum of 3 offers are allowed.' });
   }
-  if (feedbacks && Array.isArray(feedbacks) && feedbacks.length > 3) {
+  if (parsedFeedbacks && Array.isArray(parsedFeedbacks) && parsedFeedbacks.length > 3) {
     return res.status(400).json({ error: 'A maximum of 3 feedbacks are allowed.' });
   }
 
@@ -71,9 +89,9 @@ exports.updateStore = async (req, res) => {
     slug,
     description: description || '',
     logo_url: logo_url || '',
-    about: about || [],
+    about: parsedAbout || [],
     background_url: background_url || '',
-    feedbacks: feedbacks || [],
+    feedbacks: parsedFeedbacks || [],
     contact_number: contact_number || null,
     instagram_url: instagram_url || null,
     tiktok_url: tiktok_url || null,

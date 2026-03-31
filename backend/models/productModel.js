@@ -70,38 +70,41 @@ const getProductById = async (productId) => {
 const updateProduct = async (productId, updates) => {
   const { name, price, description, stock, image_url, available_sizes, available_colors, discount_price, category_id, commission_rate, commission_type } = updates;
 
-  const query = ` 
-    UPDATE products 
-    SET name           = COALESCE($1,  name),
-        price          = COALESCE($2,  price),
-        description    = COALESCE($3,  description),
-        stock          = COALESCE($4,  stock),
-        image_url      = COALESCE($5,  image_url),
-        available_sizes  = COALESCE($6::jsonb,  available_sizes),
-        available_colors = COALESCE($7::jsonb,  available_colors),
-        discount_price   = COALESCE($8,  discount_price),
-        category_id      = COALESCE($9,  category_id),
-        commission_rate  = COALESCE($10, commission_rate),
-        commission_type  = COALESCE($11, commission_type),
-        updated_at       = NOW()
-    WHERE id = $12 AND deleted = FALSE 
-    RETURNING *; 
-  `;
+  const fields = [];
+  const values = [];
+  let idx = 1;
 
-  const values = [
-    name          !== undefined ? name          : null,
-    price         !== undefined ? price         : null,
-    description   !== undefined ? description   : null,
-    stock         !== undefined ? stock         : null,
-    image_url     !== undefined ? image_url     : null,
-    available_sizes  !== undefined ? JSON.stringify(available_sizes)  : null,
-    available_colors !== undefined ? JSON.stringify(available_colors) : null,
-    discount_price   !== undefined ? discount_price   : null,
-    category_id      !== undefined ? category_id      : null,
-    commission_rate  !== undefined ? commission_rate  : null,
-    commission_type  !== undefined ? commission_type  : null,
-    productId
-  ];
+  if (name !== undefined) { fields.push(`name = $${idx++}`); values.push(name); }
+  if (price !== undefined) { fields.push(`price = $${idx++}`); values.push(price); }
+  if (description !== undefined) { fields.push(`description = $${idx++}`); values.push(description); }
+  if (stock !== undefined) { fields.push(`stock = $${idx++}`); values.push(stock); }
+  if (image_url !== undefined) { fields.push(`image_url = $${idx++}`); values.push(image_url); }
+  if (available_sizes !== undefined) { fields.push(`available_sizes = $${idx++}::jsonb`); values.push(available_sizes ? JSON.stringify(available_sizes) : null); }
+  if (available_colors !== undefined) { fields.push(`available_colors = $${idx++}::jsonb`); values.push(available_colors ? JSON.stringify(available_colors) : null); }
+  if (discount_price !== undefined) { fields.push(`discount_price = $${idx++}`); values.push(discount_price); }
+  
+  if (category_id !== undefined) { 
+    fields.push(`category_id = $${idx++}`); 
+    values.push(category_id === '' ? null : category_id); 
+  }
+  
+  if (commission_rate !== undefined) { fields.push(`commission_rate = $${idx++}`); values.push(commission_rate === '' ? null : commission_rate); }
+  if (commission_type !== undefined) { fields.push(`commission_type = $${idx++}`); values.push(commission_type); }
+
+  if (fields.length === 0) {
+    const query = `SELECT * FROM products WHERE id = $1 AND deleted = FALSE`;
+    return db.query(query, [productId]);
+  }
+
+  fields.push(`updated_at = NOW()`);
+  
+  const query = `
+    UPDATE products 
+    SET ${fields.join(', ')}
+    WHERE id = $${idx} AND deleted = FALSE 
+    RETURNING *;
+  `;
+  values.push(productId);
 
   return db.query(query, values);
 };

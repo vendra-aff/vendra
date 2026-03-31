@@ -209,12 +209,14 @@ exports.updateOrderStatusValidator = [
 
 exports.createAffiliateValidator = [
   body('name').notEmpty().withMessage('Affiliate name is required'),
+  body('phone_number').notEmpty().withMessage('Phone number is required'),
   body('discount_value').optional().isFloat({ min: 0, max: 100 }).withMessage('Discount must be a percentage between 0 and 100'),
   body('commission_rate').optional().isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
 ];
 
 exports.updateAffiliateValidator = [
   body('name').optional().notEmpty().withMessage('Affiliate name is required'),
+  body('phone_number').optional().notEmpty().withMessage('Phone number cannot be empty'),
   body('discount_value').optional().isFloat({ min: 0, max: 100 }).withMessage('Discount must be a percentage between 0 and 100'),
   body('commission_rate').optional().isFloat({ min: 0, max: 100 }).withMessage('Commission rate must be a percentage between 0 and 100'),
   body('is_active').optional().isBoolean().withMessage('is_active must be a boolean'),

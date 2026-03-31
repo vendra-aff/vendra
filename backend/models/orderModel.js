@@ -75,7 +75,12 @@ const createOrder = async (storeId, orderData) => {
 
 // Get orders with optional filters
 const getOrdersByStoreId = async (storeId, filters = {}) => {
-  let query = 'SELECT * FROM orders WHERE store_id = $1';
+  let query = `
+    SELECT o.*, a.name AS affiliate_name, a.coupon_code AS affiliate_coupon
+    FROM orders o
+    LEFT JOIN affiliates a ON o.affiliate_id = a.id
+    WHERE o.store_id = $1
+  `;
   const params = [storeId];
   let paramIndex = 2;
 
@@ -103,7 +108,10 @@ const getOrdersByStoreId = async (storeId, filters = {}) => {
 // Get order details
 const getOrderDetails = async (orderId) => {
   const { rows: orders } = await pool.query(
-    'SELECT * FROM orders WHERE id = $1',
+    `SELECT o.*, a.name AS affiliate_name, a.coupon_code AS affiliate_coupon
+     FROM orders o
+     LEFT JOIN affiliates a ON o.affiliate_id = a.id
+     WHERE o.id = $1`,
     [orderId]
   );
   if (orders.length === 0) throw new Error('Order not found');
